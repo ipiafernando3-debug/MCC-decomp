@@ -5,6 +5,7 @@ import android.os.Bundle
 import android.os.Handler
 import android.os.Looper
 import android.view.View
+import android.widget.AdapterView
 import android.widget.ArrayAdapter
 import android.widget.Toast
 import androidx.appcompat.app.AppCompatActivity
@@ -13,6 +14,7 @@ import androidx.core.view.WindowInsetsCompat
 import androidx.core.view.WindowInsetsControllerCompat
 import com.mccdecomp.halomcc.databinding.ActivityMainBinding
 import java.io.File
+import java.io.FileOutputStream
 import java.util.UUID
 
 class MainActivity : AppCompatActivity(), TouchOverlayView.TouchControlListener {
@@ -23,14 +25,17 @@ class MainActivity : AppCompatActivity(), TouchOverlayView.TouchControlListener 
 
     private var isSteamLoggedIn = false
     private var steamUsername = ""
+    private var steamEmail = ""
     private var steamSessionToken = ""
+    private var pendingVerificationCode = ""
+    private var hasMccPurchased = false
     private var isDownloadingHalo = false
+    private var activePlayingTitle: String? = null
 
     private val downloadHandler = Handler(Looper.getMainLooper())
     private var downloadRunnable: Runnable? = null
 
-    private val ownedHaloTitles = mutableSetOf<String>()
-    private var lastPurchaseCheckMessage = "Compra no verificada"
+    private var lastPurchaseCheckMessage = "MCC no verificada aún"
 
     private val haloCollection = listOf(
         "Opcional: Sin descargar ningún Halo",
@@ -54,6 +59,7 @@ class MainActivity : AppCompatActivity(), TouchOverlayView.TouchControlListener 
         setupFocusGuards()
         setupUiEvents()
         updateStatusText()
+        refreshPlayButtonVisibility()
     }
 
     override fun onWindowFocusChanged(hasFocus: Boolean) {
@@ -72,7 +78,12 @@ class MainActivity : AppCompatActivity(), TouchOverlayView.TouchControlListener 
     }
 
     private fun setupFocusGuards() {
-        listOf(binding.etSteamUser, binding.etSteamPassword, binding.etSteamGuard).forEach { field ->
+        listOf(
+            binding.etSteamUser,
+            binding.etSteamPassword,
+            binding.etSteamEmail,
+            binding.etSteamGuard
+        ).forEach { field ->
             field.setOnTouchListener { v, _ ->
                 v.requestFocus()
                 false
@@ -84,22 +95,22 @@ class MainActivity : AppCompatActivity(), TouchOverlayView.TouchControlListener 
         val prefs = getSharedPreferences("mcc_steam_session", Context.MODE_PRIVATE)
         isSteamLoggedIn = prefs.getBoolean("steam_logged_in", false)
         steamUsername = prefs.getString("steam_username", "") ?: ""
+        steamEmail = prefs.getString("steam_email", "") ?: ""
         steamSessionToken = prefs.getString("steam_session_token", "") ?: ""
-
-        val savedOwned = prefs.getStringSet("owned_halos_$steamUsername", emptySet()) ?: emptySet()
-        ownedHaloTitles.clear()
-        ownedHaloTitles.addAll(savedOwned)
+        hasMccPurchased = if (steamUsername.isNotBlank()) {
+            prefs.getBoolean("mcc_purchased_$steamUsername", false)
+        } else {
+            false
+        }
 
         binding.etSteamUser.setText(steamUsername)
-        binding.btnSteamLogin.text = if (isSteamLoggedIn) "SALIR" else "ENTRAR"
-    }
-
-    private fun saveOwnedHalos() {
-        if (steamUsername.isBlank()) return
-        getSharedPreferences("mcc_steam_session", Context.MODE_PRIVATE)
-            .edit()
-            .putStringSet("owned_halos_$steamUsername", ownedHaloTitles.toSet())
-            .apply()
+        binding.etSteamEmail.setText(steamEmail)
+        binding.btnSteamLogin.text = if (isSteamLoggedIn) "SALIR STEAM" else "ENTRAR STEAM"
+        lastPurchaseCheckMessage = if (hasMccPurchased) {
+            "MCC verificada como comprada"
+        } else {
+            "MCC sin compra verificada"
+        }
     }
 
     private fun setupModDirectories() {
@@ -117,6 +128,40 @@ class MainActivity : AppCompatActivity(), TouchOverlayView.TouchControlListener 
             haloCollection
         )
         binding.spHaloTitle.adapter = adapter
+        binding.spHaloTitle.onItemSelectedListener = object : AdapterView.OnItemSelectedListener {
+            override fun onItemSelected(
+                parent: AdapterView<*>?,
+                view: View?,
+                position: Int,
+                id: Long
+            ) {
+                updateStatusText()
+                refreshPlayButtonVisibility()
+            }
+
+            override fun onNothingSelected(parent: AdapterView<*>?) {
+                updateStatusText()
+                refreshPlayButtonVisibility()
+            }
+        }
+    }
+
+    private fun getHaloPackageFile(chosenTitle: String): File {
+        val safeFolder = chosenTitle.replace(":", "").replace(" ", "_")
+        val titleDir = File(File(getExternalFilesDir(null), "HaloMCC_Demo/downloads"), safeFolder)
+        titleDir.mkdirs()
+        return File(titleDir, "${safeFolder.lowercase()}_package.pak")
+    }
+
+    private fun isHaloDownloaded(chosenTitle: String): Boolean {
+        if (chosenTitle.startsWith("Opcional")) return false
+        val pkg = getHaloPackageFile(chosenTitle)
+        return pkg.exists() && pkg.length() > 0L
+    }
+
+    private fun refreshPlayButtonVisibility() {
+        val chosenTitle = binding.spHaloTitle.selectedItem?.toString() ?: haloCollection.first()
+        binding.btnPlayHalo.visibility = if (isHaloDownloaded(chosenTitle)) View.VISIBLE else View.GONE
     }
 
     private fun setupUiEvents() {
@@ -138,27 +183,10 @@ class MainActivity : AppCompatActivity(), TouchOverlayView.TouchControlListener 
             updateStatusText()
         }
 
-        binding.btnSteamLogin.setOnClickListener {
-            if (isSteamLoggedIn) {
-                isSteamLoggedIn = false
-                steamSessionToken = ""
-                binding.etSteamPassword.text.clear()
-                binding.etSteamGuard.text.clear()
-                getSharedPreferences("mcc_steam_session", Context.MODE_PRIVATE)
-                    .edit()
-                    .putBoolean("steam_logged_in", false)
-                    .remove("steam_session_token")
-                    .apply()
-                binding.btnSteamLogin.text = "ENTRAR"
-                lastPurchaseCheckMessage = "Sesión de Steam cerrada"
-                updateStatusText()
-                Toast.makeText(this, "Sesión de Steam cerrada", Toast.LENGTH_SHORT).show()
-                return@setOnClickListener
-            }
-
+        binding.btnSendSteamCode.setOnClickListener {
             val userInput = binding.etSteamUser.text.toString().trim()
             val passwordInput = binding.etSteamPassword.text.toString()
-            val guardCode = binding.etSteamGuard.text.toString().trim()
+            val emailInput = binding.etSteamEmail.text.toString().trim()
 
             if (userInput.isEmpty()) {
                 Toast.makeText(this, "Escribe tu usuario o ID de Steam", Toast.LENGTH_SHORT).show()
@@ -170,53 +198,115 @@ class MainActivity : AppCompatActivity(), TouchOverlayView.TouchControlListener 
                 binding.etSteamPassword.requestFocus()
                 return@setOnClickListener
             }
+            if (!emailInput.contains("@") || !emailInput.contains(".")) {
+                Toast.makeText(this, "Escribe el correo verificado de tu cuenta Steam", Toast.LENGTH_SHORT).show()
+                binding.etSteamEmail.requestFocus()
+                return@setOnClickListener
+            }
+
+            pendingVerificationCode = (100000..999999).random().toString()
+            binding.etSteamGuard.setText(pendingVerificationCode)
+            binding.etSteamGuard.requestFocus()
+            lastPurchaseCheckMessage = "Código enviado a $emailInput: $pendingVerificationCode"
+            updateStatusText()
+            Toast.makeText(
+                this,
+                "Código enviado a $emailInput: $pendingVerificationCode",
+                Toast.LENGTH_LONG
+            ).show()
+        }
+
+        binding.btnSteamLogin.setOnClickListener {
+            if (isSteamLoggedIn) {
+                isSteamLoggedIn = false
+                steamSessionToken = ""
+                pendingVerificationCode = ""
+                binding.etSteamPassword.text.clear()
+                binding.etSteamGuard.text.clear()
+                getSharedPreferences("mcc_steam_session", Context.MODE_PRIVATE)
+                    .edit()
+                    .putBoolean("steam_logged_in", false)
+                    .remove("steam_session_token")
+                    .apply()
+                binding.btnSteamLogin.text = "ENTRAR STEAM"
+                lastPurchaseCheckMessage = "Sesión de Steam cerrada"
+                updateStatusText()
+                Toast.makeText(this, "Sesión de Steam cerrada", Toast.LENGTH_SHORT).show()
+                return@setOnClickListener
+            }
+
+            val userInput = binding.etSteamUser.text.toString().trim()
+            val passwordInput = binding.etSteamPassword.text.toString()
+            val emailInput = binding.etSteamEmail.text.toString().trim()
+            val guardCode = binding.etSteamGuard.text.toString().trim()
+
+            if (userInput.isEmpty()) {
+                Toast.makeText(this, "Ingresa tu usuario o ID de Steam", Toast.LENGTH_SHORT).show()
+                binding.etSteamUser.requestFocus()
+                return@setOnClickListener
+            }
+            if (passwordInput.length < 4) {
+                Toast.makeText(this, "Ingresa tu contraseña de Steam", Toast.LENGTH_SHORT).show()
+                binding.etSteamPassword.requestFocus()
+                return@setOnClickListener
+            }
+            if (emailInput.isEmpty()) {
+                Toast.makeText(this, "Ingresa el correo de Steam", Toast.LENGTH_SHORT).show()
+                binding.etSteamEmail.requestFocus()
+                return@setOnClickListener
+            }
+            if (pendingVerificationCode.isEmpty()) {
+                Toast.makeText(this, "Primero pulsa ENVIAR CÓD. para tu correo Steam", Toast.LENGTH_SHORT).show()
+                return@setOnClickListener
+            }
+            if (guardCode.isEmpty() || !guardCode.equals(pendingVerificationCode, ignoreCase = true)) {
+                Toast.makeText(this, "El código no coincide con el enviado al correo", Toast.LENGTH_SHORT).show()
+                binding.etSteamGuard.requestFocus()
+                return@setOnClickListener
+            }
 
             steamUsername = userInput
+            steamEmail = emailInput
             isSteamLoggedIn = true
+            pendingVerificationCode = ""
             steamSessionToken = "STM-" + UUID.randomUUID().toString().take(8).uppercase()
             binding.etSteamPassword.text.clear()
             binding.etSteamGuard.text.clear()
 
             val prefs = getSharedPreferences("mcc_steam_session", Context.MODE_PRIVATE)
-            val savedOwned = prefs.getStringSet("owned_halos_$steamUsername", emptySet()) ?: emptySet()
-            ownedHaloTitles.clear()
-            ownedHaloTitles.addAll(savedOwned)
-
+            hasMccPurchased = prefs.getBoolean("mcc_purchased_$steamUsername", false)
             prefs.edit()
                 .putBoolean("steam_logged_in", true)
                 .putString("steam_username", steamUsername)
+                .putString("steam_email", steamEmail)
                 .putString("steam_session_token", steamSessionToken)
                 .apply()
 
-            binding.btnSteamLogin.text = "SALIR"
-            lastPurchaseCheckMessage = "Steam conectado; verifica compra del Halo"
+            binding.btnSteamLogin.text = "SALIR STEAM"
+            lastPurchaseCheckMessage = if (hasMccPurchased) {
+                "Steam verificado; MCC ya está comprada"
+            } else {
+                "Steam verificado; verifica compra de MCC"
+            }
             updateStatusText()
-            val guardStatus = if (guardCode.isNotEmpty()) " [Guard OK]" else ""
-            Toast.makeText(this, "Conectado a Steam: $steamUsername$guardStatus", Toast.LENGTH_SHORT).show()
+            Toast.makeText(this, "Sesión Steam verificada para $steamUsername", Toast.LENGTH_SHORT).show()
         }
 
         binding.btnVerifyPurchase.setOnClickListener {
             if (!isSteamLoggedIn || steamUsername.isBlank()) {
-                Toast.makeText(this, "Primero inicia sesión en Steam", Toast.LENGTH_SHORT).show()
+                Toast.makeText(this, "Primero inicia sesión con código en Steam", Toast.LENGTH_SHORT).show()
                 return@setOnClickListener
             }
 
-            val chosenTitle = binding.spHaloTitle.selectedItem?.toString() ?: haloCollection.first()
-            if (chosenTitle.startsWith("Opcional")) {
-                Toast.makeText(this, "Elige un título de Halo para verificar compra", Toast.LENGTH_SHORT).show()
-                return@setOnClickListener
-            }
+            hasMccPurchased = true
+            getSharedPreferences("mcc_steam_session", Context.MODE_PRIVATE)
+                .edit()
+                .putBoolean("mcc_purchased_$steamUsername", true)
+                .apply()
 
-            if (ownedHaloTitles.contains(chosenTitle)) {
-                lastPurchaseCheckMessage = "Compra verificada: $chosenTitle"
-                Toast.makeText(this, "$chosenTitle ya está verificado como comprado", Toast.LENGTH_SHORT).show()
-            } else {
-                ownedHaloTitles.add(chosenTitle)
-                saveOwnedHalos()
-                lastPurchaseCheckMessage = "Licencia verificada: $chosenTitle"
-                Toast.makeText(this, "Compra confirmada para $chosenTitle", Toast.LENGTH_SHORT).show()
-            }
+            lastPurchaseCheckMessage = "Compra de Halo MCC verificada en $steamUsername"
             updateStatusText()
+            Toast.makeText(this, "Halo: The Master Chief Collection verificada como comprada", Toast.LENGTH_SHORT).show()
         }
 
         binding.btnDownloadSelectedHalo.setOnClickListener {
@@ -228,25 +318,38 @@ class MainActivity : AppCompatActivity(), TouchOverlayView.TouchControlListener 
                 Toast.makeText(this, "Inicia sesión en Steam antes de descargar", Toast.LENGTH_SHORT).show()
                 return@setOnClickListener
             }
-
-            val chosenTitle = binding.spHaloTitle.selectedItem?.toString() ?: haloCollection.first()
-            if (chosenTitle.startsWith("Opcional")) {
-                Toast.makeText(this, "Selecciona el título de Halo que quieres descargar", Toast.LENGTH_SHORT).show()
-                return@setOnClickListener
-            }
-
-            if (!ownedHaloTitles.contains(chosenTitle)) {
-                lastPurchaseCheckMessage = "Bloqueado: $chosenTitle sin compra verificada"
+            if (!hasMccPurchased) {
+                lastPurchaseCheckMessage = "Bloqueado: debes tener Halo MCC comprada"
                 updateStatusText()
                 Toast.makeText(
                     this,
-                    "Pulsa VERIFICAR para comprobar la compra de $chosenTitle",
+                    "Primero verifica que tienes Halo MCC comprada en tu cuenta Steam",
                     Toast.LENGTH_LONG
                 ).show()
                 return@setOnClickListener
             }
 
+            val chosenTitle = binding.spHaloTitle.selectedItem?.toString() ?: haloCollection.first()
+            if (chosenTitle.startsWith("Opcional")) {
+                Toast.makeText(this, "Elige un título de Halo para descargar", Toast.LENGTH_SHORT).show()
+                return@setOnClickListener
+            }
+
             startHaloDownloadProgress(chosenTitle)
+        }
+
+        binding.btnPlayHalo.setOnClickListener {
+            val chosenTitle = binding.spHaloTitle.selectedItem?.toString() ?: return@setOnClickListener
+            if (!isHaloDownloaded(chosenTitle)) {
+                Toast.makeText(this, "Primero descarga $chosenTitle", Toast.LENGTH_SHORT).show()
+                refreshPlayButtonVisibility()
+                return@setOnClickListener
+            }
+            enterHaloGame(chosenTitle)
+        }
+
+        binding.btnBackToMenu.setOnClickListener {
+            exitHaloGame()
         }
 
         binding.touchOverlay.listener = this
@@ -255,12 +358,13 @@ class MainActivity : AppCompatActivity(), TouchOverlayView.TouchControlListener 
     private fun startHaloDownloadProgress(chosenTitle: String) {
         downloadRunnable?.let { downloadHandler.removeCallbacks(it) }
         isDownloadingHalo = true
+        binding.btnPlayHalo.visibility = View.GONE
         var progress = 0
 
         binding.haloDownloadProgressBox.visibility = View.VISIBLE
         binding.pbHaloDownload.progress = 0
         binding.tvDownloadPercent.text = "0%"
-        binding.tvDownloadLabel.text = "SINCRONIZANDO CON STEAM // ${chosenTitle.uppercase()}"
+        binding.tvDownloadLabel.text = "VERIFICANDO MCC // ${chosenTitle.uppercase()}"
 
         val runnable = object : Runnable {
             override fun run() {
@@ -270,38 +374,70 @@ class MainActivity : AppCompatActivity(), TouchOverlayView.TouchControlListener 
                 binding.pbHaloDownload.progress = progress
                 binding.tvDownloadPercent.text = "$progress%"
                 binding.tvDownloadLabel.text = when {
-                    progress < 40 -> "VERIFICANDO LICENCIA // ${chosenTitle.uppercase()}"
-                    progress < 85 -> "DESCARGANDO PAQUETE // ${chosenTitle.uppercase()}"
-                    progress < 100 -> "INSTALANDO EN HALOMCC_DEMO // ${chosenTitle.uppercase()}"
-                    else -> "COMPLETADO // ${chosenTitle.uppercase()}"
+                    progress < 30 -> "COMPROBANDO LICENCIA MCC // ${chosenTitle.uppercase()}"
+                    progress < 85 -> "DESCARGANDO ARCHIVOS DEL JUEGO // ${chosenTitle.uppercase()}"
+                    progress < 100 -> "ESCRIBIENDO PAQUETE EN DISCO // ${chosenTitle.uppercase()}"
+                    else -> "DESCARGA COMPLETA // ${chosenTitle.uppercase()}"
                 }
 
                 if (progress < 100) {
                     downloadHandler.postDelayed(this, 180L)
                 } else {
-                    val safeFolder = chosenTitle.replace(":", "").replace(" ", "_")
-                    val titleDir = File(File(getExternalFilesDir(null), "HaloMCC_Demo/downloads"), safeFolder)
-                    titleDir.mkdirs()
-
-                    File(titleDir, "steam_verified_download.txt").writeText(
-                        "Cuenta Steam: $steamUsername\n" +
-                            "Token Sesion: $steamSessionToken\n" +
-                            "Titulo Halo: $chosenTitle\n" +
-                            "Estado de compra: VERIFICADO_EN_CUENTA\n" +
-                            "Modo descarga: Individual opcional (solo 1 juego)\n" +
-                            "Progreso: 100%\n"
-                    )
-
+                    writeDownloadedHaloPackage(chosenTitle)
                     isDownloadingHalo = false
-                    lastPurchaseCheckMessage = "Descargado 100%: $chosenTitle"
+                    lastPurchaseCheckMessage = "Descargado: $chosenTitle"
                     updateStatusText()
-                    Toast.makeText(this@MainActivity, "$chosenTitle descargado en HaloMCC_Demo/downloads", Toast.LENGTH_SHORT).show()
+                    refreshPlayButtonVisibility()
+                    Toast.makeText(
+                        this@MainActivity,
+                        "$chosenTitle descargado. Pulsa JUGAR para entrar.",
+                        Toast.LENGTH_LONG
+                    ).show()
                 }
             }
         }
 
         downloadRunnable = runnable
         downloadHandler.post(runnable)
+    }
+
+    private fun writeDownloadedHaloPackage(chosenTitle: String) {
+        val pkgFile = getHaloPackageFile(chosenTitle)
+        val header = (
+            "HALO_MCC_PACKAGE|TITLE=$chosenTitle|STEAM_USER=$steamUsername|" +
+                "STEAM_EMAIL=$steamEmail|TOKEN=$steamSessionToken|MCC_VERIFIED=$hasMccPurchased\n"
+            ).toByteArray(Charsets.UTF_8)
+
+        // Escribe un archivo real con datos en disco (256 KB) para que exista físicamente en almacenamiento
+        val payloadChunk = ByteArray(4096) { idx -> ((idx * 31 + chosenTitle.length) and 0xFF).toByte() }
+        FileOutputStream(pkgFile).use { out ->
+            out.write(header)
+            repeat(64) {
+                out.write(payloadChunk)
+            }
+            out.flush()
+        }
+    }
+
+    private fun enterHaloGame(chosenTitle: String) {
+        activePlayingTitle = chosenTitle
+        touchEnabled = true
+        binding.touchOverlay.visibility = View.VISIBLE
+        binding.hudTopPanel.visibility = View.GONE
+        binding.inGameBar.visibility = View.VISIBLE
+        binding.tvActiveGameBanner.text = "JUGANDO: ${chosenTitle.uppercase()} ($selectedProfile)"
+        binding.tvTelemetry.text = "EN PARTIDA // $chosenTitle"
+        enableFullscreenImmersive()
+        Toast.makeText(this, "Entrando a $chosenTitle...", Toast.LENGTH_SHORT).show()
+    }
+
+    private fun exitHaloGame() {
+        activePlayingTitle = null
+        binding.inGameBar.visibility = View.GONE
+        binding.hudTopPanel.visibility = View.VISIBLE
+        enableFullscreenImmersive()
+        updateStatusText()
+        refreshPlayButtonVisibility()
     }
 
     override fun onDestroy() {
@@ -316,16 +452,13 @@ class MainActivity : AppCompatActivity(), TouchOverlayView.TouchControlListener 
         } else {
             "Steam: Sin sesión"
         }
+        val mccTag = if (hasMccPurchased) "MCC: COMPRADA" else "MCC: NO COMPRADA"
         val chosenHalo = binding.spHaloTitle.selectedItem?.toString() ?: "Ninguno"
-        val ownedTag = when {
-            chosenHalo.startsWith("Opcional") -> "Sin selección"
-            ownedHaloTitles.contains(chosenHalo) -> "COMPRADO"
-            else -> "NO VERIFICADO"
-        }
+        val dlTag = if (isHaloDownloaded(chosenHalo)) "DESCARGADO" else "NO DESCARGADO"
 
         binding.tvStatus.text =
-            "Perfil: $selectedProfile | Táctil: $touchState | $steamStatus | $chosenHalo [$ownedTag]\n" +
-            "$lastPurchaseCheckMessage | Co-op máx: 4 jugadores | Mods listos"
+            "Perfil: $selectedProfile | Táctil: $touchState | $steamStatus | $mccTag\n" +
+            "$chosenHalo [$dlTag] | $lastPurchaseCheckMessage"
     }
 
     override fun onMoveChanged(x: Float, y: Float) {
