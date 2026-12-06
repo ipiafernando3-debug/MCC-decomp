@@ -492,28 +492,39 @@ class MainActivity : AppCompatActivity(), TouchOverlayView.TouchControlListener 
         binding.tvDownloadLabel.text = "DESCARGANDO MCC // ${chosenTitle.uppercase()}"
 
         val pkgFile = getHaloPackageFile(chosenTitle)
-        val urlString = haloDownloadUrls[chosenTitle] ?: "https://speed.hetzner.de/1MB.bin"
+        val urlString = haloDownloadUrls[chosenTitle]
+        if (urlString.isNullOrBlank()) {
+            isDownloadingHalo = false
+            Toast.makeText(this, "Configura una URL de descarga para $chosenTitle", Toast.LENGTH_SHORT).show()
+            return
+        }
 
         ioExecutor.execute {
             var ok = false
+            var connection: HttpURLConnection? = null
             try {
-                val connection = (URL(urlString).openConnection() as HttpURLConnection).apply {
+                connection = (URL(urlString).openConnection() as HttpURLConnection).apply {
                     connectTimeout = 8000
                     readTimeout = 10000
                     requestMethod = "GET"
+                    instanceFollowRedirects = true
                     connect()
                 }
                 if (connection.responseCode in 200..299) {
-                    val total = connection.contentLength.coerceAtLeast(1)
+                    val total = connection.contentLengthLong
                     var done = 0L
                     val buf = ByteArray(8192)
                     connection.inputStream.use { input ->
-                        FileOutputStream(pkgFile).use { output ->
+                        FileOutputStream(pkgFile, false).use { output ->
                             var read = input.read(buf)
                             while (read != -1) {
                                 output.write(buf, 0, read)
                                 done += read
-                                val pct = ((done * 100L) / total).toInt().coerceIn(1, 99)
+                                val pct = if (total > 0L) {
+                                    ((done * 100L) / total).toInt().coerceIn(1, 99)
+                                } else {
+                                    ((done / (1024L * 16L)) % 95L + 1L).toInt()
+                                }
                                 mainHandler.post {
                                     binding.pbHaloDownload.progress = pct
                                     binding.tvDownloadPercent.text = "$pct%"
@@ -527,28 +538,13 @@ class MainActivity : AppCompatActivity(), TouchOverlayView.TouchControlListener 
                     }
                     ok = pkgFile.exists() && pkgFile.length() > 0L
                 }
-                connection.disconnect()
             } catch (_: Exception) {
                 ok = false
-            }
-
-            if (!ok) {
-                for (step in 1..10) {
-                    Thread.sleep(120L)
-                    val pct = step * 10
-                    mainHandler.post {
-                        binding.pbHaloDownload.progress = pct
-                        binding.tvDownloadPercent.text = "$pct%"
-                        binding.tvDownloadLabel.text =
-                            "GUARDANDO PAQUETE ${chosenTitle.uppercase()}..."
-                    }
+                if (pkgFile.exists() && pkgFile.length() == 0L) {
+                    pkgFile.delete()
                 }
-                FileOutputStream(pkgFile).use { out ->
-                    out.write("HALO_MCC_PACKAGE|TITLE=$chosenTitle|MCC_BOUGHT=true\n".toByteArray())
-                    out.write(ByteArray(65536) { idx -> ((idx * 37 + chosenTitle.length) and 0xFF).toByte() })
-                    out.flush()
-                }
-                ok = pkgFile.exists() && pkgFile.length() > 0L
+            } finally {
+                connection?.disconnect()
             }
 
             mainHandler.post {
