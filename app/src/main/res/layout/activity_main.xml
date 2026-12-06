@@ -154,7 +154,7 @@
                 android:orientation="vertical"
                 android:padding="10dp">
 
-                <!-- Pestañas: STEAM LOGIN / ESTADO COMPRA -->
+                <!-- Pestañas: STEAM WEB / COMPRA MCC / VERIF. APP -->
                 <LinearLayout
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
@@ -167,7 +167,7 @@
                         android:layout_height="34dp"
                         android:layout_weight="1"
                         android:backgroundTint="#1B6CA8"
-                        android:text="STEAM"
+                        android:text="STEAM WEB"
                         android:textColor="#FFFFFF"
                         android:textSize="11sp"
                         android:textStyle="bold" />
@@ -196,109 +196,37 @@
                         android:textStyle="bold" />
                 </LinearLayout>
 
-                <!-- Pestaña 1: Inicio de sesión Steam + código de verificación -->
+                <!-- Pestaña 1: Abrir navegador Steam integrado + Cerrar sesión -->
                 <LinearLayout
                     android:id="@+id/panelSteamAuth"
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
                     android:layout_marginTop="6dp"
-                    android:orientation="vertical">
+                    android:gravity="center_vertical"
+                    android:orientation="horizontal">
 
-                    <LinearLayout
-                        android:layout_width="match_parent"
-                        android:layout_height="wrap_content"
-                        android:orientation="horizontal">
+                    <Button
+                        android:id="@+id/btnOpenSteamBrowser"
+                        android:layout_width="0dp"
+                        android:layout_height="38dp"
+                        android:layout_weight="1.3"
+                        android:backgroundTint="#1B6CA8"
+                        android:text="ABRIR STEAM"
+                        android:textColor="#FFFFFF"
+                        android:textSize="11sp"
+                        android:textStyle="bold" />
 
-                        <EditText
-                            android:id="@+id/etSteamUser"
-                            android:layout_width="0dp"
-                            android:layout_height="38dp"
-                            android:layout_weight="1.1"
-                            android:background="#D90C1926"
-                            android:clickable="true"
-                            android:enabled="true"
-                            android:focusable="true"
-                            android:focusableInTouchMode="true"
-                            android:hint="Usuario Steam"
-                            android:imeOptions="actionNext"
-                            android:inputType="textNoSuggestions"
-                            android:paddingStart="8dp"
-                            android:paddingEnd="8dp"
-                            android:singleLine="true"
-                            android:textColor="#FFFFFF"
-                            android:textColorHint="#88A6C4"
-                            android:textSize="11sp" />
-
-                        <EditText
-                            android:id="@+id/etSteamPassword"
-                            android:layout_width="0dp"
-                            android:layout_height="38dp"
-                            android:layout_marginStart="6dp"
-                            android:layout_weight="1.1"
-                            android:background="#D90C1926"
-                            android:clickable="true"
-                            android:enabled="true"
-                            android:focusable="true"
-                            android:focusableInTouchMode="true"
-                            android:hint="Contraseña"
-                            android:imeOptions="actionNext"
-                            android:inputType="textPassword"
-                            android:paddingStart="8dp"
-                            android:paddingEnd="8dp"
-                            android:singleLine="true"
-                            android:textColor="#FFFFFF"
-                            android:textColorHint="#88A6C4"
-                            android:textSize="11sp" />
-
-                        <Button
-                            android:id="@+id/btnSendMailCode"
-                            android:layout_width="wrap_content"
-                            android:layout_height="38dp"
-                            android:layout_marginStart="6dp"
-                            android:backgroundTint="#1E3D59"
-                            android:text="PEDIR CÓDIGO"
-                            android:textColor="#9CE0FF"
-                            android:textSize="10sp"
-                            android:textStyle="bold" />
-                    </LinearLayout>
-
-                    <LinearLayout
-                        android:layout_width="match_parent"
-                        android:layout_height="wrap_content"
-                        android:layout_marginTop="6dp"
-                        android:orientation="horizontal">
-
-                        <EditText
-                            android:id="@+id/etVerifyCode"
-                            android:layout_width="0dp"
-                            android:layout_height="38dp"
-                            android:layout_weight="1"
-                            android:background="#D90C1926"
-                            android:clickable="true"
-                            android:enabled="true"
-                            android:focusable="true"
-                            android:focusableInTouchMode="true"
-                            android:hint="Código de verificación"
-                            android:imeOptions="actionDone"
-                            android:inputType="textCapCharacters"
-                            android:paddingStart="8dp"
-                            android:paddingEnd="8dp"
-                            android:singleLine="true"
-                            android:textColor="#FFFFFF"
-                            android:textColorHint="#88A6C4"
-                            android:textSize="11sp" />
-
-                        <Button
-                            android:id="@+id/btnLoginSteam"
-                            android:layout_width="wrap_content"
-                            android:layout_height="38dp"
-                            android:layout_marginStart="6dp"
-                            android:backgroundTint="#1B6CA8"
-                            android:text="INICIAR SESIÓN"
-                            android:textColor="#FFFFFF"
-                            android:textSize="11sp"
-                            android:textStyle="bold" />
-                    </LinearLayout>
+                    <Button
+                        android:id="@+id/btnLogoutSteam"
+                        android:layout_width="wrap_content"
+                        android:layout_height="38dp"
+                        android:layout_marginStart="6dp"
+                        android:backgroundTint="#1E3A54"
+                        android:text="CERRAR SESIÓN"
+                        android:textColor="#9CE0FF"
+                        android:textSize="10sp"
+                        android:textStyle="bold"
+                        android:visibility="gone" />
                 </LinearLayout>
 
                 <!-- Pestaña 2: Estado (comprado) / (no comprado) + botón COMPRAR -->
@@ -432,10 +360,57 @@
                         android:max="100"
                         android:progress="0"
                         android:progressTint="#4FC3F7"
-                                android:progressBackgroundTint="#183047" />
+                        android:progressBackgroundTint="#183047" />
                 </LinearLayout>
             </LinearLayout>
         </FrameLayout>
+    </LinearLayout>
+
+    <!-- Navegador integrado dentro de la app para iniciar sesión en Steam -->
+    <LinearLayout
+        android:id="@+id/steamBrowserOverlay"
+        android:layout_width="match_parent"
+        android:layout_height="match_parent"
+        android:background="#070E17"
+        android:orientation="vertical"
+        android:visibility="gone">
+
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="46dp"
+            android:background="#0D1B2A"
+            android:gravity="center_vertical"
+            android:orientation="horizontal"
+            android:paddingStart="12dp"
+            android:paddingEnd="12dp">
+
+            <TextView
+                android:id="@+id/tvBrowserHint"
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                android:layout_weight="1"
+                android:ellipsize="end"
+                android:singleLine="true"
+                android:text="STEAM LOGIN // Inicia sesión y volverás automáticamente"
+                android:textColor="#7FD6FF"
+                android:textSize="11sp"
+                android:textStyle="bold" />
+
+            <Button
+                android:id="@+id/btnCancelSteamBrowser"
+                android:layout_width="wrap_content"
+                android:layout_height="34dp"
+                android:backgroundTint="#1E3A54"
+                android:text="CANCELAR"
+                android:textColor="#FFFFFF"
+                android:textSize="10sp"
+                android:textStyle="bold" />
+        </LinearLayout>
+
+        <WebView
+            android:id="@+id/wvSteamLogin"
+            android:layout_width="match_parent"
+            android:layout_height="match_parent" />
     </LinearLayout>
 
     <!-- Banner superior al entrar al juego -->
