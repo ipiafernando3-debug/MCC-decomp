@@ -1,41 +1,80 @@
 <?xml version="1.0" encoding="utf-8"?>
 <FrameLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:id="@+id/rootContainer"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
-    android:background="#0B131E">
+    android:background="#070E17">
 
+    <!-- Controles táctiles de fondo/juego -->
+    <com.mccdecomp.halomcc.TouchOverlayView
+        android:id="@+id/touchOverlay"
+        android:layout_width="match_parent"
+        android:layout_height="match_parent" />
+
+    <!-- HUD superior estilo Halo -->
     <LinearLayout
+        android:id="@+id/hudTopPanel"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
+        android:background="#CC09131F"
         android:orientation="vertical"
-        android:padding="12dp">
+        android:paddingStart="14dp"
+        android:paddingTop="10dp"
+        android:paddingEnd="14dp"
+        android:paddingBottom="10dp">
 
-        <TextView
-            android:layout_width="wrap_content"
-            android:layout_height="wrap_content"
-            android:text="HALO MCC — ANDROID DEMO"
-            android:textColor="#66C2FF"
-            android:textSize="18sp"
-            android:textStyle="bold" />
-
-        <TextView
-            android:id="@+id/tvStatus"
+        <!-- Cabecera estilo UNSC / MCC -->
+        <LinearLayout
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:layout_marginTop="4dp"
-            android:textColor="#DCE6F2"
-            android:textSize="12sp" />
+            android:gravity="center_vertical"
+            android:orientation="horizontal">
 
-        <TextView
-            android:id="@+id/tvTelemetry"
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:layout_marginTop="2dp"
-            android:text="Controles táctiles listos para probar"
-            android:textColor="#8FA8C8"
-            android:textSize="11sp" />
+            <ImageView
+                android:id="@+id/ivHeaderLogo"
+                android:layout_width="42dp"
+                android:layout_height="42dp"
+                android:contentDescription="Halo MCC Logo"
+                android:scaleType="centerCrop"
+                android:src="@drawable/mcclogo" />
 
-        <!-- Perfiles y controles táctiles -->
+            <LinearLayout
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                android:layout_marginStart="10dp"
+                android:layout_weight="1"
+                android:orientation="vertical">
+
+                <TextView
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:letterSpacing="0.12"
+                    android:text="HALO // THE MASTER CHIEF COLLECTION"
+                    android:textColor="#5CC8FF"
+                    android:textSize="16sp"
+                    android:textStyle="bold" />
+
+                <TextView
+                    android:id="@+id/tvStatus"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:textColor="#D8E8F8"
+                    android:textSize="11sp" />
+            </LinearLayout>
+
+            <TextView
+                android:id="@+id/tvTelemetry"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:background="#335CC8FF"
+                android:padding="6dp"
+                android:text="HUD LISTO"
+                android:textColor="#8FD8FF"
+                android:textSize="11sp"
+                android:textStyle="bold" />
+        </LinearLayout>
+
+        <!-- Perfiles y controles táctiles estilo consola -->
         <LinearLayout
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
@@ -45,117 +84,243 @@
             <Button
                 android:id="@+id/btnLowEnd"
                 android:layout_width="0dp"
-                android:layout_height="wrap_content"
+                android:layout_height="38dp"
                 android:layout_weight="1"
-                android:text="Gama Baja"
-                android:textSize="12sp" />
+                android:backgroundTint="#162A3E"
+                android:text="GAMA BAJA"
+                android:textColor="#9CE0FF"
+                android:textSize="11sp"
+                android:textStyle="bold" />
 
             <Button
                 android:id="@+id/btnMidEnd"
                 android:layout_width="0dp"
-                android:layout_height="wrap_content"
+                android:layout_height="38dp"
                 android:layout_marginStart="6dp"
                 android:layout_weight="1"
-                android:text="Gama Media"
-                android:textSize="12sp" />
+                android:backgroundTint="#162A3E"
+                android:text="GAMA MEDIA"
+                android:textColor="#9CE0FF"
+                android:textSize="11sp"
+                android:textStyle="bold" />
 
             <Button
                 android:id="@+id/btnToggleTouch"
                 android:layout_width="0dp"
-                android:layout_height="wrap_content"
+                android:layout_height="38dp"
                 android:layout_marginStart="6dp"
                 android:layout_weight="1"
-                android:text="Táctil On/Off"
-                android:textSize="12sp" />
+                android:backgroundTint="#1E3A54"
+                android:text="TÁCTIL ON/OFF"
+                android:textColor="#FFFFFF"
+                android:textSize="11sp"
+                android:textStyle="bold" />
         </LinearLayout>
 
-        <!-- Inicio de sesión de Steam -->
-        <LinearLayout
+        <!-- Tarjeta de Inicio de Sesión Steam con arte de Halo de fondo -->
+        <FrameLayout
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:layout_marginTop="6dp"
-            android:gravity="center_vertical"
-            android:orientation="horizontal">
+            android:layout_marginTop="8dp">
 
-            <EditText
-                android:id="@+id/etSteamUser"
-                android:layout_width="0dp"
+            <ImageView
+                android:id="@+id/ivSteamArt"
+                android:layout_width="match_parent"
+                android:layout_height="match_parent"
+                android:contentDescription="Arte Halo Steam"
+                android:scaleType="centerCrop"
+                android:src="@drawable/menu" />
+
+            <View
+                android:layout_width="match_parent"
+                android:layout_height="match_parent"
+                android:background="#B807101B" />
+
+            <LinearLayout
+                android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:layout_weight="1.2"
-                android:hint="Cuenta o ID Steam"
-                android:inputType="text"
-                android:textColor="#FFFFFF"
-                android:textColorHint="#7B93B2"
-                android:textSize="12sp" />
+                android:orientation="vertical"
+                android:padding="10dp">
 
-            <EditText
-                android:id="@+id/etSteamPassword"
-                android:layout_width="0dp"
-                android:layout_height="wrap_content"
-                android:layout_marginStart="6dp"
-                android:layout_weight="1.1"
-                android:hint="Contraseña Steam"
-                android:inputType="textPassword"
-                android:textColor="#FFFFFF"
-                android:textColorHint="#7B93B2"
-                android:textSize="12sp" />
+                <TextView
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:letterSpacing="0.08"
+                    android:text="STEAM NETWORK // INICIO DE SESIÓN"
+                    android:textColor="#6ED0FF"
+                    android:textSize="12sp"
+                    android:textStyle="bold" />
 
-            <EditText
-                android:id="@+id/etSteamGuard"
-                android:layout_width="0dp"
-                android:layout_height="wrap_content"
-                android:layout_marginStart="6dp"
-                android:layout_weight="0.8"
-                android:hint="Guard"
-                android:inputType="textCapCharacters"
-                android:textColor="#FFFFFF"
-                android:textColorHint="#7B93B2"
-                android:textSize="12sp" />
+                <LinearLayout
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="6dp"
+                    android:gravity="center_vertical"
+                    android:orientation="horizontal">
 
-            <Button
-                android:id="@+id/btnSteamLogin"
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
-                android:layout_marginStart="6dp"
-                android:text="Entrar Steam"
-                android:textSize="12sp" />
-        </LinearLayout>
+                    <EditText
+                        android:id="@+id/etSteamUser"
+                        android:layout_width="0dp"
+                        android:layout_height="42dp"
+                        android:layout_weight="1.2"
+                        android:background="#D90C1926"
+                        android:clickable="true"
+                        android:enabled="true"
+                        android:focusable="true"
+                        android:focusableInTouchMode="true"
+                        android:hint="Usuario / ID Steam"
+                        android:imeOptions="actionNext"
+                        android:inputType="textNoSuggestions"
+                        android:paddingStart="10dp"
+                        android:paddingEnd="10dp"
+                        android:singleLine="true"
+                        android:textColor="#FFFFFF"
+                        android:textColorHint="#88A6C4"
+                        android:textSize="12sp" />
 
-        <!-- Selector de 1 Halo opcional + verificación de compra + descarga -->
-        <LinearLayout
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:layout_marginTop="6dp"
-            android:gravity="center_vertical"
-            android:orientation="horizontal">
+                    <EditText
+                        android:id="@+id/etSteamPassword"
+                        android:layout_width="0dp"
+                        android:layout_height="42dp"
+                        android:layout_marginStart="6dp"
+                        android:layout_weight="1.2"
+                        android:background="#D90C1926"
+                        android:clickable="true"
+                        android:enabled="true"
+                        android:focusable="true"
+                        android:focusableInTouchMode="true"
+                        android:hint="Contraseña"
+                        android:imeOptions="actionNext"
+                        android:inputType="textPassword"
+                        android:paddingStart="10dp"
+                        android:paddingEnd="10dp"
+                        android:singleLine="true"
+                        android:textColor="#FFFFFF"
+                        android:textColorHint="#88A6C4"
+                        android:textSize="12sp" />
 
-            <Spinner
-                android:id="@+id/spHaloTitle"
-                android:layout_width="0dp"
-                android:layout_height="wrap_content"
-                android:layout_weight="1.3" />
+                    <EditText
+                        android:id="@+id/etSteamGuard"
+                        android:layout_width="0dp"
+                        android:layout_height="42dp"
+                        android:layout_marginStart="6dp"
+                        android:layout_weight="0.9"
+                        android:background="#D90C1926"
+                        android:clickable="true"
+                        android:enabled="true"
+                        android:focusable="true"
+                        android:focusableInTouchMode="true"
+                        android:hint="Código Guard"
+                        android:imeOptions="actionDone"
+                        android:inputType="textCapCharacters"
+                        android:paddingStart="8dp"
+                        android:paddingEnd="8dp"
+                        android:singleLine="true"
+                        android:textColor="#FFFFFF"
+                        android:textColorHint="#88A6C4"
+                        android:textSize="12sp" />
 
-            <Button
-                android:id="@+id/btnVerifyPurchase"
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
-                android:layout_marginStart="6dp"
-                android:text="Verificar compra"
-                android:textSize="12sp" />
+                    <Button
+                        android:id="@+id/btnSteamLogin"
+                        android:layout_width="wrap_content"
+                        android:layout_height="42dp"
+                        android:layout_marginStart="6dp"
+                        android:backgroundTint="#1B6CA8"
+                        android:text="ENTRAR"
+                        android:textColor="#FFFFFF"
+                        android:textSize="11sp"
+                        android:textStyle="bold" />
+                </LinearLayout>
 
-            <Button
-                android:id="@+id/btnDownloadSelectedHalo"
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
-                android:layout_marginStart="6dp"
-                android:text="Descargar Halo"
-                android:textSize="12sp" />
-        </LinearLayout>
+                <!-- Selección opcional de 1 Halo + Verificar compra + Descargar -->
+                <LinearLayout
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="8dp"
+                    android:gravity="center_vertical"
+                    android:orientation="horizontal">
+
+                    <Spinner
+                        android:id="@+id/spHaloTitle"
+                        android:layout_width="0dp"
+                        android:layout_height="42dp"
+                        android:layout_weight="1.35"
+                        android:background="#D90C1926"
+                        android:popupBackground="#0E1E2E" />
+
+                    <Button
+                        android:id="@+id/btnVerifyPurchase"
+                        android:layout_width="wrap_content"
+                        android:layout_height="42dp"
+                        android:layout_marginStart="6dp"
+                        android:backgroundTint="#1E3D59"
+                        android:text="VERIFICAR"
+                        android:textColor="#9CE0FF"
+                        android:textSize="11sp"
+                        android:textStyle="bold" />
+
+                    <Button
+                        android:id="@+id/btnDownloadSelectedHalo"
+                        android:layout_width="wrap_content"
+                        android:layout_height="42dp"
+                        android:layout_marginStart="6dp"
+                        android:backgroundTint="#2388C9"
+                        android:text="DESCARGAR"
+                        android:textColor="#FFFFFF"
+                        android:textSize="11sp"
+                        android:textStyle="bold" />
+                </LinearLayout>
+
+                <!-- Barra de carga estilo Halo -->
+                <LinearLayout
+                    android:id="@+id/haloDownloadProgressBox"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="8dp"
+                    android:background="#B308131E"
+                    android:orientation="vertical"
+                    android:padding="8dp"
+                    android:visibility="gone">
+
+                    <LinearLayout
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:orientation="horizontal">
+
+                        <TextView
+                            android:id="@+id/tvDownloadLabel"
+                            android:layout_width="0dp"
+                            android:layout_height="wrap_content"
+                            android:layout_weight="1"
+                            android:letterSpacing="0.06"
+                            android:text="CARGANDO PAQUETE..."
+                            android:textColor="#7FD6FF"
+                            android:textSize="11sp"
+                            android:textStyle="bold" />
+
+                        <TextView
+                            android:id="@+id/tvDownloadPercent"
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:text="0%"
+                            android:textColor="#FFFFFF"
+                            android:textSize="11sp"
+                            android:textStyle="bold" />
+                    </LinearLayout>
+
+                    <ProgressBar
+                        android:id="@+id/pbHaloDownload"
+                        style="?android:attr/progressBarStyleHorizontal"
+                        android:layout_width="match_parent"
+                        android:layout_height="12dp"
+                        android:layout_marginTop="4dp"
+                        android:max="100"
+                        android:progress="0"
+                        android:progressTint="#4FC3F7"
+                        android:progressBackgroundTint="#183047" />
+                </LinearLayout>
+            </LinearLayout>
+        </FrameLayout>
     </LinearLayout>
-
-    <com.mccdecomp.halomcc.TouchOverlayView
-        android:id="@+id/touchOverlay"
-        android:layout_width="match_parent"
-        android:layout_height="match_parent" />
 
 </FrameLayout>
