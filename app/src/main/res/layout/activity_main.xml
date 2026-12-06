@@ -74,7 +74,7 @@
                 android:textStyle="bold" />
         </LinearLayout>
 
-        <!-- Perfiles y controles táctiles estilo consola -->
+        <!-- Perfiles y controles táctiles -->
         <LinearLayout
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
@@ -117,7 +117,7 @@
                 android:textStyle="bold" />
         </LinearLayout>
 
-        <!-- Tarjeta de Inicio de Sesión Steam con arte menu.jpg de fondo -->
+        <!-- Tarjeta de Steam con arte menu.jpg de fondo -->
         <FrameLayout
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
@@ -134,7 +134,7 @@
             <View
                 android:layout_width="match_parent"
                 android:layout_height="match_parent"
-                android:background="#B807101B" />
+                android:background="#BA07101B" />
 
             <LinearLayout
                 android:layout_width="match_parent"
@@ -146,12 +146,12 @@
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
                     android:letterSpacing="0.08"
-                    android:text="STEAM NETWORK // VERIFICACIÓN Y BIBLIOTECA MCC"
+                    android:text="STEAM ACCESS // NAVEGADOR Y QR"
                     android:textColor="#6ED0FF"
                     android:textSize="12sp"
                     android:textStyle="bold" />
 
-                <!-- Fila 1: Usuario, Contraseña, Correo de verificación y Enviar código -->
+                <!-- Fila 1: Botón STEAM (navegador), Botón QR y Confirmar sesión -->
                 <LinearLayout
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
@@ -159,143 +159,123 @@
                     android:gravity="center_vertical"
                     android:orientation="horizontal">
 
-                    <EditText
-                        android:id="@+id/etSteamUser"
+                    <Button
+                        android:id="@+id/btnOpenSteamBrowser"
                         android:layout_width="0dp"
                         android:layout_height="40dp"
-                        android:layout_weight="1.1"
-                        android:background="#D90C1926"
-                        android:clickable="true"
-                        android:enabled="true"
-                        android:focusable="true"
-                        android:focusableInTouchMode="true"
-                        android:hint="Usuario / ID Steam"
-                        android:imeOptions="actionNext"
-                        android:inputType="textNoSuggestions"
-                        android:paddingStart="10dp"
-                        android:paddingEnd="10dp"
-                        android:singleLine="true"
+                        android:layout_weight="1"
+                        android:backgroundTint="#1B6CA8"
+                        android:text="STEAM"
                         android:textColor="#FFFFFF"
-                        android:textColorHint="#88A6C4"
-                        android:textSize="12sp" />
+                        android:textSize="11sp"
+                        android:textStyle="bold" />
 
-                    <EditText
-                        android:id="@+id/etSteamPassword"
+                    <Button
+                        android:id="@+id/btnToggleQr"
                         android:layout_width="0dp"
                         android:layout_height="40dp"
                         android:layout_marginStart="6dp"
-                        android:layout_weight="1.1"
-                        android:background="#D90C1926"
-                        android:clickable="true"
-                        android:enabled="true"
-                        android:focusable="true"
-                        android:focusableInTouchMode="true"
-                        android:hint="Contraseña"
-                        android:imeOptions="actionNext"
-                        android:inputType="textPassword"
-                        android:paddingStart="10dp"
-                        android:paddingEnd="10dp"
-                        android:singleLine="true"
-                        android:textColor="#FFFFFF"
-                        android:textColorHint="#88A6C4"
-                        android:textSize="12sp" />
+                        android:layout_weight="1"
+                        android:backgroundTint="#1E3D59"
+                        android:text="QR STEAM"
+                        android:textColor="#9CE0FF"
+                        android:textSize="11sp"
+                        android:textStyle="bold" />
 
-                    <EditText
-                        android:id="@+id/etSteamEmail"
+                    <Button
+                        android:id="@+id/btnConfirmSteamSession"
                         android:layout_width="0dp"
                         android:layout_height="40dp"
                         android:layout_marginStart="6dp"
                         android:layout_weight="1.2"
-                        android:background="#D90C1926"
-                        android:clickable="true"
-                        android:enabled="true"
-                        android:focusable="true"
-                        android:focusableInTouchMode="true"
-                        android:hint="Correo Steam"
-                        android:imeOptions="actionDone"
-                        android:inputType="textEmailAddress"
-                        android:paddingStart="10dp"
-                        android:paddingEnd="10dp"
-                        android:singleLine="true"
-                        android:textColor="#FFFFFF"
-                        android:textColorHint="#88A6C4"
-                        android:textSize="12sp" />
-
-                    <Button
-                        android:id="@+id/btnSendSteamCode"
-                        android:layout_width="wrap_content"
-                        android:layout_height="40dp"
-                        android:layout_marginStart="6dp"
-                        android:backgroundTint="#1B6CA8"
-                        android:text="ENVIAR CÓD."
+                        android:backgroundTint="#165A8C"
+                        android:text="SESIÓN LISTA"
                         android:textColor="#FFFFFF"
                         android:textSize="11sp"
                         android:textStyle="bold" />
                 </LinearLayout>
 
-                <!-- Fila 2: Código de correo + Confirmar sesión + Verificar compra MCC -->
+                <!-- Panel visual de código QR de Steam -->
+                <LinearLayout
+                    android:id="@+id/steamQrPanel"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="8dp"
+                    android:background="#CC08131E"
+                    android:gravity="center_vertical"
+                    android:orientation="horizontal"
+                    android:padding="8dp"
+                    android:visibility="gone">
+
+                    <ImageView
+                        android:id="@+id/ivSteamQrMatrix"
+                        android:layout_width="76dp"
+                        android:layout_height="76dp"
+                        android:background="#FFFFFF"
+                        android:contentDescription="Código QR de Steam"
+                        android:padding="4dp"
+                        android:scaleType="fitCenter" />
+
+                    <LinearLayout
+                        android:layout_width="0dp"
+                        android:layout_height="wrap_content"
+                        android:layout_marginStart="10dp"
+                        android:layout_weight="1"
+                        android:orientation="vertical">
+
+                        <TextView
+                            android:id="@+id/tvQrSessionCode"
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:text="QR STEAM ACTIVO"
+                            android:textColor="#6ED0FF"
+                            android:textSize="11sp"
+                            android:textStyle="bold" />
+
+                        <TextView
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:layout_marginTop="2dp"
+                            android:text="Inicia sesión en STEAM (navegador) o escanea/aprueba este QR y pulsa SESIÓN LISTA."
+                            android:textColor="#D8E8F8"
+                            android:textSize="11sp" />
+
+                        <Button
+                            android:id="@+id/btnRefreshQr"
+                            android:layout_width="wrap_content"
+                            android:layout_height="34dp"
+                            android:layout_marginTop="6dp"
+                            android:backgroundTint="#1E3A54"
+                            android:text="NUEVO QR"
+                            android:textColor="#9CE0FF"
+                            android:textSize="10sp"
+                            android:textStyle="bold" />
+                    </LinearLayout>
+                </LinearLayout>
+
+                <!-- Fila 2: Verificar compra MCC + Selector de 1 Halo + Descargar + Jugar -->
                 <LinearLayout
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
-                    android:layout_marginTop="6dp"
+                    android:layout_marginTop="8dp"
                     android:gravity="center_vertical"
                     android:orientation="horizontal">
 
-                    <EditText
-                        android:id="@+id/etSteamGuard"
-                        android:layout_width="0dp"
-                        android:layout_height="40dp"
-                        android:layout_weight="1"
-                        android:background="#D90C1926"
-                        android:clickable="true"
-                        android:enabled="true"
-                        android:focusable="true"
-                        android:focusableInTouchMode="true"
-                        android:hint="Código de correo"
-                        android:imeOptions="actionDone"
-                        android:inputType="textCapCharacters"
-                        android:paddingStart="10dp"
-                        android:paddingEnd="10dp"
-                        android:singleLine="true"
-                        android:textColor="#FFFFFF"
-                        android:textColorHint="#88A6C4"
-                        android:textSize="12sp" />
-
                     <Button
-                        android:id="@+id/btnSteamLogin"
+                        android:id="@+id/btnVerifyMcc"
                         android:layout_width="wrap_content"
                         android:layout_height="40dp"
-                        android:layout_marginStart="6dp"
-                        android:backgroundTint="#165A8C"
-                        android:text="ENTRAR STEAM"
-                        android:textColor="#FFFFFF"
-                        android:textSize="11sp"
-                        android:textStyle="bold" />
-
-                    <Button
-                        android:id="@+id/btnVerifyPurchase"
-                        android:layout_width="wrap_content"
-                        android:layout_height="40dp"
-                        android:layout_marginStart="6dp"
                         android:backgroundTint="#1E3D59"
-                        android:text="COMPRAR/VERIF. MCC"
+                        android:text="VERIF. MCC"
                         android:textColor="#9CE0FF"
                         android:textSize="11sp"
                         android:textStyle="bold" />
-                </LinearLayout>
-
-                <!-- Fila 3: Selector de 1 Halo + Descargar + Jugar -->
-                <LinearLayout
-                    android:layout_width="match_parent"
-                    android:layout_height="wrap_content"
-                    android:layout_marginTop="6dp"
-                    android:gravity="center_vertical"
-                    android:orientation="horizontal">
 
                     <Spinner
                         android:id="@+id/spHaloTitle"
                         android:layout_width="0dp"
                         android:layout_height="40dp"
+                        android:layout_marginStart="6dp"
                         android:layout_weight="1.35"
                         android:background="#D90C1926"
                         android:popupBackground="#0E1E2E" />
@@ -376,7 +356,7 @@
         </FrameLayout>
     </LinearLayout>
 
-    <!-- Banner superior discreto cuando ya estás jugando para volver al menú -->
+    <!-- Banner superior al entrar al juego -->
     <LinearLayout
         android:id="@+id/inGameBar"
         android:layout_width="wrap_content"
