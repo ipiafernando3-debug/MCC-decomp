@@ -8,37 +8,38 @@
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
         android:orientation="vertical"
-        android:padding="16dp">
+        android:padding="12dp">
 
         <TextView
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
             android:text="HALO MCC — ANDROID DEMO"
             android:textColor="#66C2FF"
-            android:textSize="20sp"
+            android:textSize="18sp"
             android:textStyle="bold" />
 
         <TextView
             android:id="@+id/tvStatus"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:layout_marginTop="6dp"
+            android:layout_marginTop="4dp"
             android:textColor="#DCE6F2"
-            android:textSize="13sp" />
+            android:textSize="12sp" />
 
         <TextView
             android:id="@+id/tvTelemetry"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:layout_marginTop="4dp"
+            android:layout_marginTop="2dp"
             android:text="Controles táctiles listos para probar"
             android:textColor="#8FA8C8"
-            android:textSize="12sp" />
+            android:textSize="11sp" />
 
+        <!-- Perfiles y controles táctiles -->
         <LinearLayout
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:layout_marginTop="10dp"
+            android:layout_marginTop="8dp"
             android:orientation="horizontal">
 
             <Button
@@ -46,23 +47,109 @@
                 android:layout_width="0dp"
                 android:layout_height="wrap_content"
                 android:layout_weight="1"
-                android:text="Gama Baja" />
+                android:text="Gama Baja"
+                android:textSize="12sp" />
 
             <Button
                 android:id="@+id/btnMidEnd"
                 android:layout_width="0dp"
                 android:layout_height="wrap_content"
-                android:layout_marginStart="8dp"
+                android:layout_marginStart="6dp"
                 android:layout_weight="1"
-                android:text="Gama Media" />
+                android:text="Gama Media"
+                android:textSize="12sp" />
 
             <Button
                 android:id="@+id/btnToggleTouch"
                 android:layout_width="0dp"
                 android:layout_height="wrap_content"
-                android:layout_marginStart="8dp"
+                android:layout_marginStart="6dp"
                 android:layout_weight="1"
-                android:text="Táctil On/Off" />
+                android:text="Táctil On/Off"
+                android:textSize="12sp" />
+        </LinearLayout>
+
+        <!-- Inicio de sesión de Steam -->
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="6dp"
+            android:gravity="center_vertical"
+            android:orientation="horizontal">
+
+            <EditText
+                android:id="@+id/etSteamUser"
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                android:layout_weight="1.2"
+                android:hint="Cuenta o ID Steam"
+                android:inputType="text"
+                android:textColor="#FFFFFF"
+                android:textColorHint="#7B93B2"
+                android:textSize="12sp" />
+
+            <EditText
+                android:id="@+id/etSteamPassword"
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                android:layout_marginStart="6dp"
+                android:layout_weight="1.1"
+                android:hint="Contraseña Steam"
+                android:inputType="textPassword"
+                android:textColor="#FFFFFF"
+                android:textColorHint="#7B93B2"
+                android:textSize="12sp" />
+
+            <EditText
+                android:id="@+id/etSteamGuard"
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                android:layout_marginStart="6dp"
+                android:layout_weight="0.8"
+                android:hint="Guard"
+                android:inputType="textCapCharacters"
+                android:textColor="#FFFFFF"
+                android:textColorHint="#7B93B2"
+                android:textSize="12sp" />
+
+            <Button
+                android:id="@+id/btnSteamLogin"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_marginStart="6dp"
+                android:text="Entrar Steam"
+                android:textSize="12sp" />
+        </LinearLayout>
+
+        <!-- Selector de 1 Halo opcional + verificación de compra + descarga -->
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="6dp"
+            android:gravity="center_vertical"
+            android:orientation="horizontal">
+
+            <Spinner
+                android:id="@+id/spHaloTitle"
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                android:layout_weight="1.3" />
+
+            <Button
+                android:id="@+id/btnVerifyPurchase"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_marginStart="6dp"
+                android:text="Verificar compra"
+                android:textSize="12sp" />
+
+            <Button
+                android:id="@+id/btnDownloadSelectedHalo"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_marginStart="6dp"
+                android:text="Descargar Halo"
+                android:textSize="12sp" />
         </LinearLayout>
     </LinearLayout>
 
