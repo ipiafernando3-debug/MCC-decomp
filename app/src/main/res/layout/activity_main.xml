@@ -117,7 +117,7 @@
                 android:textStyle="bold" />
         </LinearLayout>
 
-        <!-- Tarjeta de Inicio de Sesión Steam con arte de Halo de fondo -->
+        <!-- Tarjeta de Inicio de Sesión Steam con arte menu.jpg de fondo -->
         <FrameLayout
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
@@ -146,11 +146,12 @@
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
                     android:letterSpacing="0.08"
-                    android:text="STEAM NETWORK // INICIO DE SESIÓN"
+                    android:text="STEAM NETWORK // VERIFICACIÓN Y BIBLIOTECA MCC"
                     android:textColor="#6ED0FF"
                     android:textSize="12sp"
                     android:textStyle="bold" />
 
+                <!-- Fila 1: Usuario, Contraseña, Correo de verificación y Enviar código -->
                 <LinearLayout
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
@@ -161,8 +162,8 @@
                     <EditText
                         android:id="@+id/etSteamUser"
                         android:layout_width="0dp"
-                        android:layout_height="42dp"
-                        android:layout_weight="1.2"
+                        android:layout_height="40dp"
+                        android:layout_weight="1.1"
                         android:background="#D90C1926"
                         android:clickable="true"
                         android:enabled="true"
@@ -181,9 +182,9 @@
                     <EditText
                         android:id="@+id/etSteamPassword"
                         android:layout_width="0dp"
-                        android:layout_height="42dp"
+                        android:layout_height="40dp"
                         android:layout_marginStart="6dp"
-                        android:layout_weight="1.2"
+                        android:layout_weight="1.1"
                         android:background="#D90C1926"
                         android:clickable="true"
                         android:enabled="true"
@@ -200,21 +201,61 @@
                         android:textSize="12sp" />
 
                     <EditText
-                        android:id="@+id/etSteamGuard"
+                        android:id="@+id/etSteamEmail"
                         android:layout_width="0dp"
-                        android:layout_height="42dp"
+                        android:layout_height="40dp"
                         android:layout_marginStart="6dp"
-                        android:layout_weight="0.9"
+                        android:layout_weight="1.2"
                         android:background="#D90C1926"
                         android:clickable="true"
                         android:enabled="true"
                         android:focusable="true"
                         android:focusableInTouchMode="true"
-                        android:hint="Código Guard"
+                        android:hint="Correo Steam"
+                        android:imeOptions="actionDone"
+                        android:inputType="textEmailAddress"
+                        android:paddingStart="10dp"
+                        android:paddingEnd="10dp"
+                        android:singleLine="true"
+                        android:textColor="#FFFFFF"
+                        android:textColorHint="#88A6C4"
+                        android:textSize="12sp" />
+
+                    <Button
+                        android:id="@+id/btnSendSteamCode"
+                        android:layout_width="wrap_content"
+                        android:layout_height="40dp"
+                        android:layout_marginStart="6dp"
+                        android:backgroundTint="#1B6CA8"
+                        android:text="ENVIAR CÓD."
+                        android:textColor="#FFFFFF"
+                        android:textSize="11sp"
+                        android:textStyle="bold" />
+                </LinearLayout>
+
+                <!-- Fila 2: Código de correo + Confirmar sesión + Verificar compra MCC -->
+                <LinearLayout
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="6dp"
+                    android:gravity="center_vertical"
+                    android:orientation="horizontal">
+
+                    <EditText
+                        android:id="@+id/etSteamGuard"
+                        android:layout_width="0dp"
+                        android:layout_height="40dp"
+                        android:layout_weight="1"
+                        android:background="#D90C1926"
+                        android:clickable="true"
+                        android:enabled="true"
+                        android:focusable="true"
+                        android:focusableInTouchMode="true"
+                        android:hint="Código de correo"
                         android:imeOptions="actionDone"
                         android:inputType="textCapCharacters"
-                        android:paddingStart="8dp"
-                        android:paddingEnd="8dp"
+                        android:paddingStart="10dp"
+                        android:paddingEnd="10dp"
                         android:singleLine="true"
                         android:textColor="#FFFFFF"
                         android:textColorHint="#88A6C4"
@@ -223,52 +264,64 @@
                     <Button
                         android:id="@+id/btnSteamLogin"
                         android:layout_width="wrap_content"
-                        android:layout_height="42dp"
+                        android:layout_height="40dp"
                         android:layout_marginStart="6dp"
-                        android:backgroundTint="#1B6CA8"
-                        android:text="ENTRAR"
+                        android:backgroundTint="#165A8C"
+                        android:text="ENTRAR STEAM"
                         android:textColor="#FFFFFF"
+                        android:textSize="11sp"
+                        android:textStyle="bold" />
+
+                    <Button
+                        android:id="@+id/btnVerifyPurchase"
+                        android:layout_width="wrap_content"
+                        android:layout_height="40dp"
+                        android:layout_marginStart="6dp"
+                        android:backgroundTint="#1E3D59"
+                        android:text="COMPRAR/VERIF. MCC"
+                        android:textColor="#9CE0FF"
                         android:textSize="11sp"
                         android:textStyle="bold" />
                 </LinearLayout>
 
-                <!-- Selección opcional de 1 Halo + Verificar compra + Descargar -->
+                <!-- Fila 3: Selector de 1 Halo + Descargar + Jugar -->
                 <LinearLayout
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
-                    android:layout_marginTop="8dp"
+                    android:layout_marginTop="6dp"
                     android:gravity="center_vertical"
                     android:orientation="horizontal">
 
                     <Spinner
                         android:id="@+id/spHaloTitle"
                         android:layout_width="0dp"
-                        android:layout_height="42dp"
+                        android:layout_height="40dp"
                         android:layout_weight="1.35"
                         android:background="#D90C1926"
                         android:popupBackground="#0E1E2E" />
 
                     <Button
-                        android:id="@+id/btnVerifyPurchase"
-                        android:layout_width="wrap_content"
-                        android:layout_height="42dp"
-                        android:layout_marginStart="6dp"
-                        android:backgroundTint="#1E3D59"
-                        android:text="VERIFICAR"
-                        android:textColor="#9CE0FF"
-                        android:textSize="11sp"
-                        android:textStyle="bold" />
-
-                    <Button
                         android:id="@+id/btnDownloadSelectedHalo"
                         android:layout_width="wrap_content"
-                        android:layout_height="42dp"
+                        android:layout_height="40dp"
                         android:layout_marginStart="6dp"
                         android:backgroundTint="#2388C9"
                         android:text="DESCARGAR"
                         android:textColor="#FFFFFF"
                         android:textSize="11sp"
                         android:textStyle="bold" />
+
+                    <Button
+                        android:id="@+id/btnPlayHalo"
+                        android:layout_width="wrap_content"
+                        android:layout_height="40dp"
+                        android:layout_marginStart="6dp"
+                        android:backgroundTint="#2E7D32"
+                        android:text="JUGAR"
+                        android:textColor="#FFFFFF"
+                        android:textSize="11sp"
+                        android:textStyle="bold"
+                        android:visibility="gone" />
                 </LinearLayout>
 
                 <!-- Barra de carga estilo Halo -->
@@ -321,6 +374,40 @@
                 </LinearLayout>
             </LinearLayout>
         </FrameLayout>
+    </LinearLayout>
+
+    <!-- Banner superior discreto cuando ya estás jugando para volver al menú -->
+    <LinearLayout
+        android:id="@+id/inGameBar"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:layout_gravity="top|start"
+        android:layout_margin="12dp"
+        android:background="#CC09131F"
+        android:gravity="center_vertical"
+        android:orientation="horizontal"
+        android:padding="8dp"
+        android:visibility="gone">
+
+        <TextView
+            android:id="@+id/tvActiveGameBanner"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:text="JUGANDO HALO"
+            android:textColor="#7FD6FF"
+            android:textSize="12sp"
+            android:textStyle="bold" />
+
+        <Button
+            android:id="@+id/btnBackToMenu"
+            android:layout_width="wrap_content"
+            android:layout_height="34dp"
+            android:layout_marginStart="10dp"
+            android:backgroundTint="#1E3A54"
+            android:text="MENÚ"
+            android:textColor="#FFFFFF"
+            android:textSize="11sp"
+            android:textStyle="bold" />
     </LinearLayout>
 
 </FrameLayout>
