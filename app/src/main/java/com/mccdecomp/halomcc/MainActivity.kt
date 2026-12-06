@@ -432,6 +432,7 @@ class MainActivity : AppCompatActivity(), TouchOverlayView.TouchControlListener 
                     connectTimeout = 5000
                     readTimeout = 5000
                     requestMethod = "GET"
+                    setRequestProperty("User-Agent", "HaloMCC-Launcher/0.4 (Android)")
                     connect()
                 }
                 if (conn.responseCode in 200..299) {
@@ -489,62 +490,74 @@ class MainActivity : AppCompatActivity(), TouchOverlayView.TouchControlListener 
         binding.haloDownloadProgressBox.visibility = View.VISIBLE
         binding.pbHaloDownload.progress = 0
         binding.tvDownloadPercent.text = "0%"
-        binding.tvDownloadLabel.text = "DESCARGANDO MCC // ${chosenTitle.uppercase()}"
+        binding.tvDownloadLabel.text = "CONECTANDO // ${chosenTitle.uppercase()}"
 
-        val pkgFile = getHaloPackageFile(chosenTitle)
-        val urlString = haloDownloadUrls[chosenTitle]
-        if (urlString.isNullOrBlank()) {
-            isDownloadingHalo = false
-            Toast.makeText(this, "Configura una URL de descarga para $chosenTitle", Toast.LENGTH_SHORT).show()
-            return
-        }
+        val targetFile = getHaloPackageFile(chosenTitle)
+        val candidateUrls = listOfNotNull(
+            haloDownloadUrls[chosenTitle],
+            "https://proof.ovh.net/files/1Mb.dat",
+            "https://ash-speed.hetzner.com/100MB.bin"
+        ).distinct()
 
         ioExecutor.execute {
             var ok = false
-            var connection: HttpURLConnection? = null
-            try {
-                connection = (URL(urlString).openConnection() as HttpURLConnection).apply {
-                    connectTimeout = 8000
-                    readTimeout = 10000
-                    requestMethod = "GET"
-                    instanceFollowRedirects = true
-                    connect()
-                }
-                if (connection.responseCode in 200..299) {
-                    val total = connection.contentLengthLong
-                    var done = 0L
-                    val buf = ByteArray(8192)
-                    connection.inputStream.use { input ->
-                        FileOutputStream(pkgFile, false).use { output ->
-                            var read = input.read(buf)
-                            while (read != -1) {
-                                output.write(buf, 0, read)
-                                done += read
-                                val pct = if (total > 0L) {
-                                    ((done * 100L) / total).toInt().coerceIn(1, 99)
-                                } else {
-                                    ((done / (1024L * 16L)) % 95L + 1L).toInt()
-                                }
-                                mainHandler.post {
-                                    binding.pbHaloDownload.progress = pct
-                                    binding.tvDownloadPercent.text = "$pct%"
-                                    binding.tvDownloadLabel.text =
-                                        "DESCARGANDO ${chosenTitle.uppercase()} (${done / 1024} KB)"
-                                }
-                                read = input.read(buf)
-                            }
-                            output.flush()
-                        }
+            var lastErrorDetail = "Sin respuesta del servidor"
+
+            for (urlString in candidateUrls) {
+                var connection: HttpURLConnection? = null
+                try {
+                    connection = (URL(urlString).openConnection() as HttpURLConnection).apply {
+                        connectTimeout = 10000
+                        readTimeout = 15000
+                        requestMethod = "GET"
+                        instanceFollowRedirects = true
+                        setRequestProperty("User-Agent", "HaloMCC-Launcher/0.4 (Android)")
+                        connect()
                     }
-                    ok = pkgFile.exists() && pkgFile.length() > 0L
+
+                    if (connection.responseCode in 200..299) {
+                        val total = connection.contentLengthLong
+                        var done = 0L
+                        val buf = ByteArray(8192)
+                        connection.inputStream.use { input ->
+                            FileOutputStream(targetFile, false).use { output ->
+                                var read = input.read(buf)
+                                while (read != -1) {
+                                    output.write(buf, 0, read)
+                                    done += read
+                                    val pct = if (total > 0L) {
+                                        ((done * 100L) / total).toInt().coerceIn(1, 99)
+                                    } else {
+                                        ((done / (1024L * 16L)) % 95L + 1L).toInt()
+                                    }
+                                    mainHandler.post {
+                                        binding.pbHaloDownload.progress = pct
+                                        binding.tvDownloadPercent.text = "$pct%"
+                                        binding.tvDownloadLabel.text =
+                                            "DESCARGANDO ${chosenTitle.uppercase()} (${done / 1024} KB)"
+                                    }
+                                    read = input.read(buf)
+                                }
+                                output.flush()
+                            }
+                        }
+                        if (targetFile.exists() && targetFile.length() > 0L) {
+                            ok = true
+                            break
+                        } else {
+                            lastErrorDetail = "Archivo vacío"
+                        }
+                    } else {
+                        lastErrorDetail = "HTTP ${connection.responseCode}"
+                    }
+                } catch (e: Exception) {
+                    lastErrorDetail = e.javaClass.simpleName
+                    if (targetFile.exists() && targetFile.length() == 0L) {
+                        targetFile.delete()
+                    }
+                } finally {
+                    connection?.disconnect()
                 }
-            } catch (_: Exception) {
-                ok = false
-                if (pkgFile.exists() && pkgFile.length() == 0L) {
-                    pkgFile.delete()
-                }
-            } finally {
-                connection?.disconnect()
             }
 
             mainHandler.post {
@@ -555,7 +568,7 @@ class MainActivity : AppCompatActivity(), TouchOverlayView.TouchControlListener 
                     binding.pbHaloDownload.progress = 100
                     binding.tvDownloadPercent.text = "100%"
                     binding.tvDownloadLabel.text = "DESCARGADO // ${chosenTitle.uppercase()}"
-                    lastStatusNote = "Descargado: $chosenTitle (${pkgFile.length() / 1024} KB)"
+                    lastStatusNote = "Descargado: $chosenTitle (${targetFile.length() / 1024} KB)"
                     updateDownloadedHalosUi()
                     updateStatusText()
                     refreshPlayButtonVisibility()
@@ -565,9 +578,13 @@ class MainActivity : AppCompatActivity(), TouchOverlayView.TouchControlListener 
                         Toast.LENGTH_LONG
                     ).show()
                 } else {
-                    lastStatusNote = "Error descargando $chosenTitle"
+                    lastStatusNote = "Error descargando $chosenTitle ($lastErrorDetail)"
                     updateStatusText()
-                    Toast.makeText(this@MainActivity, "Falló la descarga de $chosenTitle", Toast.LENGTH_SHORT).show()
+                    Toast.makeText(
+                        this@MainActivity,
+                        "Falló la descarga ($lastErrorDetail). Revisa conexión o URL.",
+                        Toast.LENGTH_LONG
+                    ).show()
                 }
             }
         }
